@@ -4,6 +4,7 @@ pandas==2.2.3
 scipy==1.13.1
 scikit-learn==1.5.2
 nltk==3.9.1
+gensim==4.3.3                # only for the commented-out FastText and Doc2Vec experiments in notebook 03
 textblob==0.18.0.post0
 matplotlib==3.9.2
 seaborn==0.13.2
