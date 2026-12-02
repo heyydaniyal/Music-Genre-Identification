@@ -50,8 +50,9 @@ The notebooks are committed **with their outputs**, because the outputs are part
 
 ## Hardware and runtime
 
-A full run (01 → 05) takes about 20 minutes on a 2-core machine with 8 GB of RAM: notebook 03 about 8 minutes and
-notebook 04 about 9 minutes; the others take a minute or less. 8 GB of RAM is enough.
+A full run (01 → 05) takes about 20 minutes on a 2-core machine with 8 GB of RAM (measured with
+`scripts/run_all.py --fresh`): notebooks 03 and 04 about 9 minutes each, the others a minute or less. 8 GB of RAM is
+enough.
 
 ## Run
 
