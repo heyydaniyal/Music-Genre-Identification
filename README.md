@@ -14,22 +14,19 @@ Music-Genre-Identification/
 │   ├── _setup.py                     shared setup, run by every notebook with %run ./_setup.py
 │   ├── 01_eda.ipynb                  Abstract, Introduction, Data exploration
 │   ├── 02_preprocessing.ipynb        Cleaning; writes train_clean.pkl / test_clean.pkl
-│   ├── 03_genre_classification.ipynb Models, evaluation, Kaggle submission
+│   ├── 03_genre_classification.ipynb Experiments, final model, evaluation, Kaggle submission
 │   ├── 04_sentiment_analysis.ipynb   Sentiment method checks and research questions
 │   └── 05_conclusion_annexes.ipynb   Conclusion, References, Annexes
 ├── src/
-│   ├── config.py           paths, columns, labels, seed: the single source of truth
+│   ├── config.py           paths, labels, seed and sentiment thresholds
 │   ├── data.py             load the processed files passed between notebooks
-│   ├── features.py         low-memory side-by-side stacking of sparse matrices (notebook 03)
-│   ├── sentiment.py        line-level VADER, TextBlob, profanity list
-│   ├── stats.py            Kruskal-Wallis, Cliff's delta, Holm, bootstrap CIs
-│   ├── submission.py       Kaggle file writing (validated), hashing, logging
-│   ├── evaluation.py       experiment logging
-│   └── viz.py              genre colour map
+│   ├── sentiment.py        line-level VADER, TextBlob, profanity list (notebook 04)
+│   ├── stats.py            Kruskal-Wallis, Cliff's delta, Holm, bootstrap CIs (notebook 04)
+│   └── viz.py              genre colour map (notebook 04)
 ├── tests/              pytest checks for src/ (python -m pytest -q)
-├── results/            experiment_log.csv, submission_log.csv, sentiment_findings.csv
+├── results/            sentiment_findings.csv (written by 04, read by 05), submission_log.csv (kept by hand)
 ├── submissions/        Group15_VersionNN.csv
-├── docs/               decision_log.md
+├── docs/               decision log, AI-assistance log, defence notes (docs/explanations/)
 └── scripts/run_all.py  executes 01→05 in order (QA)
 ```
 
@@ -43,17 +40,18 @@ conda env create -f environment.yml && conda activate text-mining-lyrics
 # or venv
 python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
 pip install -r requirements.txt        # add -r requirements-dev.txt for pytest
-
-nbstripout --install      # strips notebook outputs from git commits only (not from your files)
 ```
 
 Download the competition data and place the three CSVs in `data/raw/`.
+Notebook 04 downloads NLTK's `vader_lexicon` on its first run, so that run needs internet access.
+
+The notebooks are committed **with their outputs**, because the outputs are part of the report. Do not install
+`nbstripout` or any other filter that strips outputs on commit.
 
 ## Hardware and runtime
 
-A full run takes about 35 minutes on a laptop CPU (notebook 03 about 15–20 min, notebook 04 about 12 min).
-Notebook 03's final refit on all songs needs about **6 GB of RAM** at its peak: use a machine with at least 8 GB
-(16 GB is comfortable).
+A full run (01 → 05) takes about 20 minutes on a 2-core machine with 8 GB of RAM: notebook 03 about 8 minutes and
+notebook 04 about 9 minutes; the others take a minute or less. 8 GB of RAM is enough.
 
 ## Run
 
@@ -63,17 +61,21 @@ Open the notebooks in order 01 → 05, or run them all:
 python scripts/run_all.py --fresh
 ```
 
-## Code rules (DRY)
+Run all five notebooks in one go on one machine right before delivery, so every saved output comes from the same run.
 
-1. **No duplicated logic.** If code would appear in two notebooks, it goes in `src/`.
-2. **No hard-coded paths, columns, labels or seeds** outside `src/config.py`.
-3. **One config dict drives cleaning and representations**, so ablations change settings, not code.
-4. **Notebooks orchestrate and narrate.** Every cell has one purpose and a markdown "why" above it.
-5. **Handoffs are verified.** Processed files carry a config hash that downstream notebooks check.
-6. **Allowed stack only:** scikit-learn (vanilla), NLTK, Gensim, pandas, NumPy, SciPy, Matplotlib, Seaborn.
+## Code rules
+
+1. **Shared logic lives in `src/`** only when more than one cell or notebook uses it; `src/` keeps only code the
+   notebooks actually use.
+2. **Paths, labels and the seed** come from `src/config.py`.
+3. **Notebooks orchestrate and narrate.** Every cell has one purpose and a markdown "why" around it. Experiments that
+   informed a decision but are not part of the final solution stay in the notebook, commented out, with their results
+   in markdown.
+4. **Allowed stack only:** scikit-learn (vanilla), NLTK, Gensim, TextBlob, pandas, NumPy, SciPy, Matplotlib, Seaborn.
    Never: XGBoost, LightGBM, CatBoost, imbalanced-learn, AutoML, pretrained models or embeddings.
 
 ## Kaggle
 
-Submission files: `GroupXX_VersionNN.csv` (set `GROUP_ID` in `src/config.py`). Log every submission in
-`results/submission_log.csv`. Exactly one final submission, regenerated byte-for-byte by notebook 03.
+Submission files are named `Group15_VersionNN.csv`. Record every submission (file, change tested, public score) in
+`results/submission_log.csv`. The final submission is `Group15_Version03.csv`, written by the Kaggle submission cell in
+Section 13 of notebook 03.

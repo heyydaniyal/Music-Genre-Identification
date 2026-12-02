@@ -1,4 +1,4 @@
-"""One fixed colour per genre, so a genre looks the same in every figure of notebooks 04 and 05."""
+"""One fixed colour per genre, so a genre looks the same in every figure of notebook 04."""
 
 GENRE_COLORS = {
     "pop": "#e75480",
