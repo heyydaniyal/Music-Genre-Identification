@@ -1,33 +1,44 @@
-# Decoding the Rhythms of Emotion — Text Mining 2026/27 (NOVA IMS)
+# Decoding the Rhythms of Emotion — Text Mining 2026/27 (NOVA IMS), Group 15
 
-Genre classification (Kaggle, macro F1) and sentiment analysis of song lyrics.
-**The notebooks are the report**: run them in order 01 → 05.
+Raya Daher Alkhatib (20241416), Daniyal Ahmad (20241831), Shaahir Racharla (20241419), Pedro Ambar (20231709)
 
-## Structure
+Genre identification from song lyrics (Kaggle, Macro F1) and sentiment analysis of lyrics across genres.
+**The notebooks are the report**: read and run them in order 01 → 05.
+
+## Results at a glance
+
+| | Value |
+|---|---|
+| Final classifier | Class-balanced Linear SVM (`C = 0.15`) on sublinear word TF-IDF (unigrams + bigrams) plus lyrics-derived structural features |
+| 5-fold CV Macro F1 (development set) | 0.5528 |
+| Holdout Macro F1 / accuracy | 0.5584 / 0.6718 |
+| Kaggle public Macro F1 | 0.5728 (`Group15_Version03.csv`) |
+| Sentiment | VADER (NLTK) scored line by line on about 127,000 songs of the five music genres; TextBlob as a check |
+
+## Contents
 
 ```
-Music-Genre-Identification/
+.
 ├── data/
-│   ├── raw/            ← put train.csv, test.csv, sample_submission.csv here (git-ignored)
-│   └── processed/      ← files passed between notebooks (git-ignored, written by 02)
+│   ├── raw/            ← place train.csv, test.csv, sample_submission.csv here
+│   └── processed/      ← files passed between notebooks (written by 02, read by 03 and 04)
 ├── notebooks/
 │   ├── _setup.py                     shared setup, run by every notebook with %run ./_setup.py
 │   ├── 01_eda.ipynb                  Abstract, Introduction, Data exploration
 │   ├── 02_preprocessing.ipynb        Cleaning; writes train_clean.pkl / test_clean.pkl
 │   ├── 03_genre_classification.ipynb Experiments, final model, evaluation, Kaggle submission
-│   ├── 04_sentiment_analysis.ipynb   Sentiment method checks and research questions
+│   ├── 04_sentiment_analysis.ipynb   Sentiment method checks and research questions SQ1–SQ5
 │   └── 05_conclusion_annexes.ipynb   Conclusion, References, Annexes
 ├── src/
 │   ├── config.py           paths, labels, seed and sentiment thresholds
-│   ├── data.py             load the processed files passed between notebooks
-│   ├── sentiment.py        line-level VADER, TextBlob, profanity list (notebook 04)
+│   ├── data.py             loads the processed files passed between notebooks
+│   ├── sentiment.py        line-level VADER, TextBlob, profanity word list (notebook 04)
 │   ├── stats.py            Kruskal-Wallis, Cliff's delta, Holm, bootstrap CIs (notebook 04)
 │   └── viz.py              genre colour map (notebook 04)
+├── results/            sentiment_findings.csv (written by 04, read by 05)
+├── submissions/        Group15_Version03.csv (rewritten by notebook 03)
 ├── tests/              pytest checks for src/ (python -m pytest -q)
-├── results/            sentiment_findings.csv (written by 04, read by 05), submission_log.csv (kept by hand)
-├── submissions/        Group15_VersionNN.csv
-├── docs/               decision log, AI-assistance log, defence notes (docs/explanations/)
-└── scripts/run_all.py  executes 01→05 in order (QA)
+└── scripts/run_all.py  runs 01 → 05 in order
 ```
 
 ## Setup
@@ -42,41 +53,33 @@ python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\
 pip install -r requirements.txt        # add -r requirements-dev.txt for pytest
 ```
 
-Download the competition data and place the three CSVs in `data/raw/`.
+Place the three competition CSVs in `data/raw/`.
 Notebook 04 downloads NLTK's `vader_lexicon` on its first run, so that run needs internet access.
 
-The notebooks are committed **with their outputs**, because the outputs are part of the report. Do not install
-`nbstripout` or any other filter that strips outputs on commit.
-
-## Hardware and runtime
-
-A full run (01 → 05) takes about 20 minutes on a 2-core machine with 8 GB of RAM (measured with
-`scripts/run_all.py --fresh`): notebooks 03 and 04 about 9 minutes each, the others a minute or less. 8 GB of RAM is
-enough.
+`gensim` is not in `requirements.txt`: it is only used by commented-out experiment cells in notebook 03 (FastText,
+Doc2Vec). Install it (`pip install gensim==4.3.3`) only if you want to re-run those cells.
 
 ## Run
 
-Open the notebooks in order 01 → 05, or run them all:
+Open the notebooks in order 01 → 05 and run each from top to bottom, or run them all from the repository root:
 
 ```bash
-python scripts/run_all.py --fresh
+python scripts/run_all.py --fresh      # --fresh first empties data/processed/
 ```
 
-Run all five notebooks in one go on one machine right before delivery, so every saved output comes from the same run.
+Notebook 02 must run before 03 and 04 (they read its output), and 04 before 05.
 
-## Code rules
+## Hardware and runtime
 
-1. **Shared logic lives in `src/`** only when more than one cell or notebook uses it; `src/` keeps only code the
-   notebooks actually use.
-2. **Paths, labels and the seed** come from `src/config.py`.
-3. **Notebooks orchestrate and narrate.** Every cell has one purpose and a markdown "why" around it. Experiments that
-   informed a decision but are not part of the final solution stay in the notebook, commented out, with their results
-   in markdown.
-4. **Allowed stack only:** scikit-learn (vanilla), NLTK, Gensim, TextBlob, pandas, NumPy, SciPy, Matplotlib, Seaborn.
-   Never: XGBoost, LightGBM, CatBoost, imbalanced-learn, AutoML, pretrained models or embeddings.
+A full run takes about 20 minutes on a 2-core laptop with 8 GB of RAM: notebooks 03 and 04 about 9 minutes each, the
+others a minute or less. No GPU is needed.
+
+## Libraries
+
+scikit-learn (vanilla), NLTK, TextBlob, pandas, NumPy, SciPy, Matplotlib and Seaborn (plus Gensim for the commented-out
+cells). No XGBoost, LightGBM, CatBoost, imbalanced-learn, AutoML, or pretrained models or embeddings.
 
 ## Kaggle
 
-Submission files are named `Group15_VersionNN.csv`. Record every submission (file, change tested, public score) in
-`results/submission_log.csv`. The final submission is `Group15_Version03.csv`, written by the Kaggle submission cell in
-Section 13 of notebook 03.
+The final submission is `Group15_Version03.csv`, written by the Kaggle submission cell in Section 13 of notebook 03.
+The other submissions and their public scores are listed in the same section.
