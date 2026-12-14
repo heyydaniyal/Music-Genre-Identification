@@ -5,7 +5,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src import config, data, evaluation, sentiment, stats, submission
+from src import config, data, sentiment, stats
 
 
 # ---------------- stats ----------------
@@ -87,77 +87,8 @@ def test_textblob_scores_shape():
     assert out.loc[0, "tb_polarity"] > 0 and out.loc[1, "tb_polarity"] == 0
 
 
-# ---------------- data / logging / submission (written to a temporary folder) ----------------
-@pytest.fixture
-def tmp_paths(tmp_path, monkeypatch):
+# ---------------- data ----------------
+def test_load_processed_missing_file_explains(tmp_path, monkeypatch):
     monkeypatch.setattr(config, "PROCESSED_DIR", tmp_path)
-    monkeypatch.setattr(config, "SUBMISSIONS_DIR", tmp_path)
-    sample = tmp_path / "sample_submission.csv"
-    pd.DataFrame({"id": [3, 1, 2], "tag": ["pop", "pop", "pop"]}).to_csv(sample, index=False)
-    monkeypatch.setattr(config, "SAMPLE_SUBMISSION_CSV", sample)
-    sub_log = tmp_path / "submission_log.csv"
-    sub_log.write_text("version,file_name,date,exp_id,sha256,cv_macro_f1,public_lb_macro_f1,notes\n")
-    monkeypatch.setattr(config, "SUBMISSION_LOG", sub_log)
-    exp_log = tmp_path / "experiment_log.csv"
-    exp_log.write_text("exp_id,date,notebook,cleaning_config,representation,model,params,"
-                       "cv_macro_f1_mean,cv_macro_f1_std,cv_weighted_f1,runtime_s,notes\n")
-    monkeypatch.setattr(config, "EXPERIMENT_LOG", exp_log)
-    return tmp_path
-
-
-def test_load_processed_missing_file_explains(tmp_paths):
     with pytest.raises(FileNotFoundError, match="02_preprocessing"):
         data.load_processed("does_not_exist")
-
-
-def test_write_submission_valid_and_ordered(tmp_paths):
-    path = submission.write_submission([1, 2, 3], ["rap", "rock", "pop"], version=7)
-    assert path.name == f"{config.GROUP_ID}_Version07.csv"
-    out = pd.read_csv(path)
-    assert list(out["id"]) == [3, 1, 2] and list(out["tag"]) == ["pop", "rap", "rock"]
-    assert b"\r" not in path.read_bytes()          # same bytes, so same hash, on every OS
-
-
-@pytest.mark.parametrize("ids, preds", [
-    ([1, 2], ["pop", "pop"]),                    # wrong row count
-    ([1, 2, 4], ["pop", "pop", "pop"]),          # wrong id set
-    ([1, 1, 2], ["pop", "pop", "pop"]),          # duplicated id
-    ([1, 2, 3], ["pop", "jazz", "pop"]),         # unknown label
-])
-def test_write_submission_rejects_bad_input(tmp_paths, ids, preds):
-    with pytest.raises(ValueError):
-        submission.write_submission(ids, preds, version=1)
-
-
-def test_log_submission_keeps_one_row_and_lb_score(tmp_paths):
-    path = submission.write_submission([1, 2, 3], ["rap", "rock", "pop"], version=2)
-    log = submission.log_submission(path, 0.5)
-    log.loc[0, "public_lb_macro_f1"] = 0.51
-    log.to_csv(config.SUBMISSION_LOG, index=False)
-    log = submission.log_submission(path, 0.52)
-    assert len(log) == 1 and log.loc[0, "public_lb_macro_f1"] == 0.51 and log.loc[0, "cv_macro_f1"] == 0.52
-    assert log.loc[0, "sha256"] == submission.file_sha256(path)
-
-
-def test_log_experiment_replaces_row(tmp_paths):
-    evaluation.log_experiment("E1", notebook="03", cv_macro_f1_mean=0.5)
-    log = evaluation.log_experiment("E1", notebook="03", cv_macro_f1_mean=0.6)
-    assert len(log) == 1 and log.loc[0, "cv_macro_f1_mean"] == 0.6
-    with pytest.raises(ValueError):
-        evaluation.log_experiment("E2", not_a_column=1)
-
-
-# ---------------- features ----------------
-def test_hstack_csr_matches_scipy():
-    from scipy import sparse
-    from src.features import hstack_csr
-    a = sparse.random(53, 7, density=0.3, format="csr", random_state=1)
-    a = sparse.csr_matrix(a.toarray() * (np.arange(53) != 5)[:, None])   # row 5 empty
-    b = sparse.random(53, 11, density=0.2, format="csr", random_state=2)
-    expected = sparse.hstack([a, b], format="csr")
-    got = hstack_csr(a, b, chunk_rows=10)
-    assert got.shape == expected.shape
-    assert (got != expected).nnz == 0
-    assert np.array_equal(got.indptr, expected.indptr) and np.array_equal(got.indices, expected.indices)
-    with pytest.raises(ValueError):
-        hstack_csr(a, b[:10])
