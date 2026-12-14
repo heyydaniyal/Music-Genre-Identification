@@ -22,4 +22,4 @@ pd.set_option("display.max_columns", 50)
 pd.set_option("display.max_colwidth", 120)
 pd.set_option("display.width", 200)
 
-print(f"Repo root: {ROOT} | seed: {config.SEED}")
+print(f"Seed: {config.SEED}")

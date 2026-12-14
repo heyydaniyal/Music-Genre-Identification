@@ -3,7 +3,6 @@ data/raw/*
 !data/raw/.gitkeep
 data/processed/*
 !data/processed/.gitkeep
-# data/annotations/ IS committed (small, human-made labels)
 
 # --- Python / Jupyter ---
 __pycache__/

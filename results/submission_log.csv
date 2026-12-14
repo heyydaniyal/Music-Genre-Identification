@@ -1,2 +1,5 @@
 version,file_name,date,exp_id,sha256,cv_macro_f1,public_lb_macro_f1,notes
 02,Group15_Version02.csv,2026-11-06,03_final,e66019a78149c1f66b519fe8b3cd487a67c65c85ee5d1be0a58e427483609b44,0.5342,0.551,"word (1,2) + char_wb (3,5) TF-IDF, balanced LinearSVC C=0.1, refit on all training songs"
+03,Group15_Version03.csv,2026-11-10,03_final,ab60b0768c568adcd1b5b7ff642f0a127eff0c20be1646c41a54b41a88b2e839,0.5528,0.5728,"sublinear word (1,2) TF-IDF + 6 structural features, balanced LinearSVC C=0.15, refit on all training songs (final)"
+05,Group15_Version05.csv,2026-11-30,03_class_weights,,0.5548,0.5711,"same as Version03 but balanced weights of country, rb and rock raised by 15%; not adopted (CV gain below decision rule); file not kept in submissions/"
+06,Group15_Version06.csv,2026-11-30,03_char_weighted,,0.5575,0.5714,"Version03 + character TF-IDF at weight 0.5; not adopted (CV gain below decision rule); file not kept in submissions/"

@@ -1,10 +1,10 @@
-"""One fixed colour per genre, so a genre looks the same in every figure of notebooks 04 and 05."""
+"""One fixed colour per genre, so a genre looks the same in every figure of notebook 04."""
 
 GENRE_COLORS = {
-    "pop": "#e75480",
-    "rap": "#4c72b0",
-    "rock": "#55a868",
-    "rb": "#8172b2",
-    "country": "#dd8452",
-    "misc": "#8c8c8c",
+    "pop": "#ff1493",
+    "rap": "#3b0a24",
+    "rock": "#c08497",
+    "rb": "#9b30ff",
+    "country": "#f9a8d4",
+    "misc": "#a8326e",
 }
